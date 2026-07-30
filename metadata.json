@@ -1,0 +1,6 @@
+{
+  "name": "YouTube Playlist Video Automator",
+  "description": "YouTube & Spotify playlist video generator with draggable text overlays, real-time dynamic audio waveform visualizer, custom fonts, high-quality audio stitching, and YouTube chapter timestamp export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
