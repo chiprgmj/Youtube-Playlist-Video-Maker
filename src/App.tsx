@@ -159,7 +159,7 @@ export default function App() {
 
       {/* Footer */}
       <footer className="border-t border-zinc-800/80 bg-zinc-950 py-4 text-center text-xs text-zinc-500">
-        Powered by Gemini AI & Web Audio Engine
+        Powered by Web Audio Engine & Audio Waveform Engine
       </footer>
 
       {/* Export Modal */}

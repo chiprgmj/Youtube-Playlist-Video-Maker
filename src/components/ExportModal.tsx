@@ -275,7 +275,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, proje
       const canvas = document.querySelector('canvas') as HTMLCanvasElement;
       if (!canvas) throw new Error('캔버스 요소를 찾을 수 없습니다.');
 
-      const { masterBuffer: masterBuf } = await concatenateTrackBuffers(project.tracks, project.trackGap || 0);
+      const { masterBuffer: masterBuf, trackStartTimes } = await concatenateTrackBuffers(project.tracks, project.trackGap || 0);
 
       // Preload resources (background images, cover art)
       if (typeof (window as any).__preparePlaylistCanvasResources === 'function') {
@@ -289,17 +289,10 @@ export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, proje
         }
       };
 
-      // Compute track keyframe timestamps for smart extraction mode
+      // Compute track keyframe timestamps for smart extraction mode using exact decoded PCM start times
       let smartKeyframeTimes: number[] | undefined = undefined;
       if (useSmartKeyframes) {
-        let cumulative = 0;
-        smartKeyframeTimes = [0];
-        project.tracks.forEach((t) => {
-          if (t.duration && t.duration > 0) {
-            cumulative += t.duration + (project.trackGap || 0);
-            smartKeyframeTimes!.push(cumulative);
-          }
-        });
+        smartKeyframeTimes = trackStartTimes;
       }
 
       const zipBlob = await exportFFmpegZipPackage(

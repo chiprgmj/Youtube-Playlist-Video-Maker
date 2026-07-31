@@ -207,6 +207,38 @@ export const CanvasStudio: React.FC<CanvasStudioProps> = ({
       trackDurationsRef.current = res.trackDurations;
       setMasterDuration(res.totalDuration);
       setAudioLoaded(true);
+
+      // Calibrate track start times and durations with real PCM audio buffer data
+      if (res.trackStartTimes.length === project.tracks.length) {
+        let needsUpdate = false;
+        const calibratedTracks = project.tracks.map((t, idx) => {
+          const realStart = res.trackStartTimes[idx];
+          const realDur = res.trackDurations[idx];
+          const formatted = formatTimeSeconds(realStart);
+
+          if (
+            Math.abs((t.startTime ?? 0) - realStart) > 0.1 ||
+            Math.abs((t.duration ?? 0) - realDur) > 0.1 ||
+            t.formattedStartTime !== formatted
+          ) {
+            needsUpdate = true;
+          }
+
+          return {
+            ...t,
+            startTime: realStart,
+            duration: realDur,
+            formattedStartTime: formatted,
+          };
+        });
+
+        if (needsUpdate) {
+          onUpdateProject({
+            ...project,
+            tracks: calibratedTracks,
+          });
+        }
+      }
     } catch (e) {
       console.error('Error concatenating audio:', e);
       setAudioLoaded(true);

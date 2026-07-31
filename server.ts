@@ -144,70 +144,12 @@ async function fetchYouTubePlaylist(playlistId: string, apiKey: string) {
   };
 }
 
-// Fetch Spotify Playlist via Spotify Web API
-async function fetchSpotifyPlaylist(playlistId: string, clientId: string, clientSecret: string) {
-  // 1. Get Client Credentials Access Token
-  const authHeader = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
-  const tokenRes = await fetch('https://accounts.spotify.com/api/token', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Basic ${authHeader}`,
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
-    body: 'grant_type=client_credentials',
-  });
-
-  if (!tokenRes.ok) {
-    throw new Error('Spotify API 인증(Access Token) 발급에 실패했습니다. Client ID/Secret을 확인해 주세요.');
-  }
-  const tokenData = await tokenRes.json();
-  const accessToken = tokenData.access_token;
-
-  // 2. Fetch Playlist Info & Tracks
-  const playlistRes = await fetch(`https://api.spotify.com/v1/playlists/${playlistId}`, {
-    headers: { 'Authorization': `Bearer ${accessToken}` },
-  });
-
-  if (!playlistRes.ok) {
-    throw new Error(`Spotify Playlist API 호출 실패 (상태: ${playlistRes.status})`);
-  }
-
-  const playlistData = await playlistRes.json();
-  const rawItems = playlistData.tracks?.items || [];
-
-  const tracks = rawItems.map((item: any, idx: number) => {
-    const track = item.track;
-    if (!track) return null;
-    const title = track.name || `Track ${idx + 1}`;
-    const artist = track.artists?.map((a: any) => a.name).join(', ') || 'Unknown Artist';
-    const duration = Math.round((track.duration_ms || 180000) / 1000);
-
-    return {
-      id: `sp-${track.id || idx}-${Date.now()}`,
-      title,
-      artist,
-      duration,
-      genre: 'Spotify Import',
-      bitrate: 1411,
-      audioFormat: 'WAV',
-    };
-  }).filter(Boolean);
-
-  return {
-    playlistTitle: playlistData.name || 'Spotify Playlist',
-    playlistDescription: playlistData.description || `Spotify API를 통해 동기화된 ${tracks.length}곡 리스트입니다.`,
-    coverPrompt: `Aesthetic album cover art for ${playlistData.name || 'Music Playlist'}, vibrant lighting, 16:9 ratio`,
-    tracks,
-    sourceMethod: 'Spotify Web API',
-  };
-}
-
-// API Endpoint 1: Parse Spotify / YouTube link or prompt into structured playlist tracks
+// API Endpoint 1: Parse YouTube link into structured playlist tracks
 app.post('/api/playlist/parse', async (req, res) => {
   try {
     const { urlOrPrompt } = req.body;
     if (!urlOrPrompt || typeof urlOrPrompt !== 'string') {
-      res.status(400).json({ error: 'URL 또는 검색어를 입력해 주세요.' });
+      res.status(400).json({ error: '유튜브 플레이리스트 URL을 입력해 주세요.' });
       return;
     }
 
@@ -239,34 +181,8 @@ app.post('/api/playlist/parse', async (req, res) => {
       }
     }
 
-    // Check Spotify Playlist URL
-    const spotifyPlaylistMatch = input.match(/spotify\.com\/playlist\/([a-zA-Z0-9]+)/);
-    const isSpotifyUrl = input.includes('spotify.com');
-    const spotifyClientId = process.env.SPOTIFY_CLIENT_ID;
-    const spotifyClientSecret = process.env.SPOTIFY_CLIENT_SECRET;
-
-    if (isSpotifyUrl || spotifyPlaylistMatch) {
-      if (!spotifyPlaylistMatch) {
-        res.status(400).json({ error: '올바른 스포티파이 플레이리스트 URL이 아닙니다.' });
-        return;
-      }
-      if (!spotifyClientId || !spotifyClientSecret) {
-        res.status(400).json({ error: '스포티파이 API 인증 키(SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET)가 설정되어 있지 않아 정보를 불러올 수 없습니다. API 키를 등록해 주세요.' });
-        return;
-      }
-      const playlistId = spotifyPlaylistMatch[1];
-      try {
-        const spotifyResult = await fetchSpotifyPlaylist(playlistId, spotifyClientId, spotifyClientSecret);
-        res.json(spotifyResult);
-        return;
-      } catch (spErr: any) {
-        res.status(500).json({ error: `스포티파이 플레이리스트 수집 실패: ${spErr.message}` });
-        return;
-      }
-    }
-
-    // If neither YouTube nor Spotify URL
-    res.status(400).json({ error: '유효한 유튜브(?list=...) 또는 스포티파이(spotify.com/playlist/...) 플레이리스트 URL을 입력해 주세요.' });
+    // If not valid YouTube URL
+    res.status(400).json({ error: '유효한 유튜브 플레이리스트 URL(?list=...)을 입력해 주세요.' });
     return;
   } catch (err: any) {
     console.error('Error parsing playlist:', err);

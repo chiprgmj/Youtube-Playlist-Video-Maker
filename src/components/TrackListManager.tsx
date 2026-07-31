@@ -366,7 +366,7 @@ export const TrackListManager: React.FC<TrackListManagerProps> = ({
     }
   };
 
-  // Gemini API URL / Tracklist Link Parse Handler
+  // YouTube Playlist Link Parse Handler
   const handleParseLink = async () => {
     if (!playlistUrl.trim()) return;
     setIsParsing(true);
@@ -652,7 +652,7 @@ export const TrackListManager: React.FC<TrackListManagerProps> = ({
           </div>
         </div>
 
-        {/* Link Input (YouTube / Spotify / Text query via Gemini) */}
+        {/* Link Input (YouTube Playlist) */}
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <label className="text-xs font-semibold text-zinc-300">
@@ -664,7 +664,7 @@ export const TrackListManager: React.FC<TrackListManagerProps> = ({
               className="text-[11px] text-indigo-400 hover:text-indigo-300 font-semibold flex items-center gap-1 transition hover:underline"
             >
               <Key className="w-3 h-3" />
-              <span>YouTube/Spotify API 키 연동 방법</span>
+              <span>YouTube API 키 연동 방법</span>
             </button>
           </div>
           <div className="flex items-center gap-2">
@@ -672,7 +672,7 @@ export const TrackListManager: React.FC<TrackListManagerProps> = ({
               <LinkIcon className="absolute left-3 top-3 w-4 h-4 text-zinc-400" />
               <input
                 type="text"
-                placeholder="https://youtube.com/playlist?list=... 또는 https://open.spotify.com/playlist/..."
+                placeholder="https://youtube.com/playlist?list=..."
                 value={playlistUrl}
                 onChange={(e) => setPlaylistUrl(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleParseLink()}
@@ -1113,11 +1113,14 @@ export const TrackListManager: React.FC<TrackListManagerProps> = ({
             <span className="text-[10px] text-indigo-300 font-mono">
               (버퍼 {project.trackGap ?? 2}초 자동 계산)
             </span>
+            <span className="text-[10px] text-zinc-400 bg-zinc-900 px-2 py-0.5 rounded border border-zinc-800" title="미리보기 재생 또는 영상 추출 클릭 시 디코딩된 PCM 실제 음원 길이로 자동 정밀 보정됩니다.">
+              💡 추출/미리보기 시 실시간 정밀 보정
+            </span>
           </div>
           <button
             onClick={handleCopyTimestamps}
             disabled={project.tracks.length === 0}
-            className="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 disabled:opacity-50 text-zinc-200 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition"
+            className="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 disabled:opacity-50 text-zinc-200 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition cursor-pointer"
           >
             {copiedTimestamps ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
             <span>{copiedTimestamps ? '복사 완료!' : '타임스탬프 복사'}</span>
@@ -1204,7 +1207,7 @@ export const TrackListManager: React.FC<TrackListManagerProps> = ({
                   <Key className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="text-base font-bold text-white">YouTube & Spotify API 키 연동 안내</h4>
+                  <h4 className="text-base font-bold text-white">YouTube API 키 연동 안내</h4>
                   <p className="text-xs text-zinc-400 mt-0.5">공식 API 키를 발급받으면 실시간으로 정확한 트랙을 가져옵니다.</p>
                 </div>
               </div>
@@ -1229,7 +1232,7 @@ export const TrackListManager: React.FC<TrackListManagerProps> = ({
               <div className="flex flex-col gap-2 p-3.5 bg-zinc-950/80 border border-zinc-800/80 rounded-xl">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-white flex items-center gap-1.5 text-sm">
-                    1. YouTube Data API v3 Key
+                    YouTube Data API v3 Key
                   </span>
                   <a
                     href="https://console.cloud.google.com/apis/credentials"
@@ -1246,34 +1249,6 @@ export const TrackListManager: React.FC<TrackListManagerProps> = ({
                 <code className="text-[11px] font-mono bg-zinc-900 px-2 py-1 rounded text-indigo-300 border border-zinc-800">
                   YOUTUBE_API_KEY=AIzaSy...
                 </code>
-              </div>
-
-              {/* Spotify Guide */}
-              <div className="flex flex-col gap-2 p-3.5 bg-zinc-950/80 border border-zinc-800/80 rounded-xl">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-white flex items-center gap-1.5 text-sm">
-                    2. Spotify Developer Client Credentials
-                  </span>
-                  <a
-                    href="https://developer.spotify.com/dashboard"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-indigo-400 hover:underline flex items-center gap-1 text-[11px]"
-                  >
-                    스포티파이 대시보드 <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-                <p className="text-zinc-400 leading-relaxed">
-                  Spotify Developer Dashboard에서 앱(App)을 신규 생성하면 <strong className="text-zinc-300">Client ID</strong>와 <strong className="text-zinc-300">Client Secret</strong>을 즉시 확인하실 수 있습니다.
-                </p>
-                <div className="flex flex-col gap-1 font-mono text-[11px]">
-                  <code className="bg-zinc-900 px-2 py-1 rounded text-indigo-300 border border-zinc-800">
-                    SPOTIFY_CLIENT_ID=38a8...
-                  </code>
-                  <code className="bg-zinc-900 px-2 py-1 rounded text-indigo-300 border border-zinc-800">
-                    SPOTIFY_CLIENT_SECRET=b92f...
-                  </code>
-                </div>
               </div>
             </div>
 

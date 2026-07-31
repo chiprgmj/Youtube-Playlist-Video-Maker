@@ -559,7 +559,7 @@ export const UsageGuideModal: React.FC<UsageGuideModalProps> = ({ isOpen, onClos
     {
       num: '01',
       title: '플레이리스트 불러오기 & 음원 추가',
-      desc: 'YouTube 또는 Spotify 플레이리스트 링크를 입력창에 넣고 [플레이리스트 파싱]을 클릭하면 트랙 정보와 곡명이 자동으로 추가됩니다. 직접 곡을 추가하거나 보유한 MP3 파일을 등록할 수도 있습니다.',
+      desc: 'YouTube 플레이리스트 링크를 입력창에 넣고 [플레이리스트 파싱]을 클릭하면 트랙 정보와 곡명이 자동으로 추가됩니다. 직접 곡을 추가하거나 보유한 MP3 파일을 등록할 수도 있습니다.',
       icon: <Play className="w-4 h-4 text-indigo-400" />,
     },
     {
