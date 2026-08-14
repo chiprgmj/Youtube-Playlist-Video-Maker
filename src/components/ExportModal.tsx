@@ -20,6 +20,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, proje
   const [copiedFFmpegCmd, setCopiedFFmpegCmd] = useState<boolean>(false);
   const [ffmpegFps, setFfmpegFps] = useState<number>(30);
   const [useSmartKeyframes, setUseSmartKeyframes] = useState<boolean>(true);
+  const [audioBitrate, setAudioBitrate] = useState<number>(320000);
 
   const [isExportingAudio, setIsExportingAudio] = useState<boolean>(false);
   const [copiedTimestamps, setCopiedTimestamps] = useState<boolean>(false);
@@ -106,7 +107,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, proje
         () => isCancelledRef.current,
         30,
         project.waveform.barCount || 32,
-        project.waveform.sensitivity || 1.0
+        project.waveform.sensitivity || 1.0,
+        audioBitrate
       );
 
       const videoUrl = URL.createObjectURL(videoBlob);
@@ -184,7 +186,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, proje
       const mediaRecorder = new MediaRecorder(combinedStream, {
         mimeType,
         videoBitsPerSecond: 8000000,
-        audioBitsPerSecond: 320000,
+        audioBitsPerSecond: audioBitrate,
       });
       mediaRecorderRef.current = mediaRecorder;
       const chunks: Blob[] = [];
@@ -540,6 +542,42 @@ ${timestamps}
                   </button>
                 </div>
               </div>
+
+              {/* Audio Bitrate Selector */}
+              {exportMode === 'fast' && (
+                <div className="w-full max-w-lg bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 flex items-center justify-between">
+                  <span className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
+                    <Disc className="w-3.5 h-3.5 text-indigo-400" />
+                    오디오 음질:
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setAudioBitrate(192000)}
+                      disabled={isExportingVideo}
+                      className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                        audioBitrate === 192000
+                          ? 'bg-indigo-600 text-white shadow'
+                          : 'bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800'
+                      }`}
+                    >
+                      192 kbps
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAudioBitrate(320000)}
+                      disabled={isExportingVideo}
+                      className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                        audioBitrate === 320000
+                          ? 'bg-indigo-600 text-white shadow'
+                          : 'bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800'
+                      }`}
+                    >
+                      320 kbps
+                    </button>
+                  </div>
+                </div>
+              )}
 
               {exportMode === 'ffmpeg' ? (
                 <div className="w-full max-w-lg bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-left flex flex-col gap-3">

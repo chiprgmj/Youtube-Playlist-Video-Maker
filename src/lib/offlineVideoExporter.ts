@@ -66,7 +66,8 @@ export async function exportVideoOfflineFast(
   isCancelled: () => boolean,
   fps: number = 30,
   waveformBars: number = 32,
-  waveformSensitivity: number = 1.0
+  waveformSensitivity: number = 1.0,
+  audioBitrate: number = 320_000
 ): Promise<Blob> {
   if (!isWebCodecsSupported()) {
     throw new Error('이 브라우저는 WebCodecs 고속 렌더링을 지원하지 않습니다.');
@@ -190,7 +191,7 @@ export async function exportVideoOfflineFast(
     codec: 'opus',
     numberOfChannels: totalChannels,
     sampleRate: sampleRate,
-    bitrate: 320_000, // 320 kbps
+    bitrate: audioBitrate,
   });
 
   try {
