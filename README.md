@@ -1,3 +1,33 @@
+# 🎬 Youtube-Playlist-Video-Maker
+
+유튜브 재생목록을 **파형 시각화, 곡 정보 레이아웃, 챕터 타임스탬프**가 들어간 하나의 음악 영상으로 만들어 주는 로컬 도구예요.
+
+![미리보기 재생 중 파형 시각화](파형_재생.gif)
+
+*미리보기 재생 중 오디오에 맞춰 움직이는 파형 (시연용 샘플 음원 사용)*
+
+## 주요 기능
+- 유튜브 재생목록 링크 파싱 또는 내 오디오 파일(MP3, WAV) 추가로 트랙 목록 구성
+- 실시간 오디오 파형 시각화 (바 그래프, 연속 주파수 선, 네온 글로우, 원형 스펙트럼)
+- 곡 제목·가수 텍스트 폰트, 색상, 위치 조정과 배경 커버·모션 효과
+- 곡 사이 무음 간격 설정, 유튜브 챕터용 타임스탬프 자동 생성
+- 영상 & 오디오 추출, 지금 화면 썸네일 저장
+
+## 실행 방법
+yt-dlp, ffmpeg, Node.js가 필요해요.
+
+```bash
+# macOS
+brew install yt-dlp ffmpeg node
+# Windows
+winget install yt-dlp.yt-dlp ffmpeg OpenJS.NodeJS
+
+npm install
+npm run dev   # http://localhost:3000
+```
+
+유튜브 재생목록을 바로 불러오려면 `.env`에 `YOUTUBE_API_KEY`(YouTube Data API v3)를 넣어요. (선택)
+
 ## 화면 미리보기
 
 ### 대표 화면 & 핵심 흐름
